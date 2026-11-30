@@ -113,6 +113,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-gym>
 - **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
+- **Go API page:** <https://gym.wickra.org/api/go>
 - **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/go)
 
 Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
