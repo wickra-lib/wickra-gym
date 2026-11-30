@@ -38,6 +38,8 @@ same deterministic engine and ten-language binding surface as
 [wickra-backtest](https://github.com/wickra-lib/wickra-backtest),
 [wickra-benchmark](https://github.com/wickra-lib/wickra-benchmark) and the rest.
 
+**Site:** [gym.wickra.org](https://gym.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 `wickra-gym` turns a candle dataset plus an observation/action/reward
 specification into a reinforcement-learning environment. It precomputes every
 bar's features (indicators, and optionally orderbook / funding / open-interest

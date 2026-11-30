@@ -11,7 +11,7 @@
 
   <name>wickra-gym</name>
   <description>A deterministic, Gymnasium-compatible backtest environment for the JVM over the Wickra C ABI (FFM/Panama): precompute a candle dataset once into a fixed feature tensor, then step an RL environment in O(1) with byte-identical trajectories.</description>
-  <url>https://github.com/wickra-lib/wickra-gym</url>
+  <url>https://gym.wickra.org</url>
 
   <licenses>
     <license>
