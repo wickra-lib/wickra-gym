@@ -11,26 +11,20 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for C / C++. `cargo build -p wickra-gym-c --release` — a prebuilt shared/static library plus a generated `wickra_gym.h`, no system dependencies.**
+**Reset and step a seeded trading-RL environment from C or C++ — for C / C++. `cargo build -p wickra-gym-c --release` — a prebuilt shared/static library plus a generated `wickra_gym.h`, no system dependencies.**
 
-The C ABI is the hub every C-capable language (C, C++, C#, Go, Java, R) links
-against. It exposes `wickra-gym-core` — a deterministic, Gymnasium-compatible backtest
-environment — as a tiny, JSON-shaped surface built as both a `cdylib` (dynamic
-library) and a `staticlib`.
+`wickra-gym-c` puts the environment of `wickra-gym-core` behind four C functions — create it from an `EnvSpec`, send it commands, free it, read the version — compiled as a `cdylib` and a `staticlib`. wickra-gym's C#, Go, Java and R bindings go through exactly these four.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-gym/releases) — each archive
-has `wickra_gym.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
+The assets of every [wickra-gym release](https://github.com/wickra-lib/wickra-gym/releases) include, per platform, `wickra_gym.h`, the C++ wrapper `wickra_gym.hpp` and the shared and static library. From a checkout:
 
 ```bash
 cargo build -p wickra-gym-c --release
 # -> target/release/libwickra_gym.{so,dylib} or wickra_gym.dll (+ import lib) + a staticlib
 ```
 
-Then compile against the header and link the library.
+Compile with `-I bindings/c/include` and link `-lwickra_gym` from `target/release`.
 
 ### Building from this repository (contributors)
 
@@ -160,15 +154,13 @@ const char   *wickra_gym_version(void);                        /* static, do not
 
 - **`wickra_gym_new`** builds an environment from an [`EnvSpec`] JSON. Returns
   `NULL` if the spec is null, not UTF-8, or fails to parse / validate.
-- **`wickra_gym_free`** destroys a handle (null is a no-op).
-- **`wickra_gym_command`** applies a command JSON and writes the response JSON
-  into the caller's buffer using a length-out protocol (below).
+- **`wickra_gym_free`** drops the environment with its feature tensor and any answer not yet delivered; `NULL` is ignored.
+- **`wickra_gym_command`** runs one of the five commands below and writes its JSON answer into your buffer, measured first and written second.
 - **`wickra_gym_version`** returns a static, NUL-terminated version string.
 
 ### Command / response protocol
 
-Everything goes through `wickra_gym_command`. Commands are JSON objects with a
-`"cmd"` field:
+After `wickra_gym_new` the environment only speaks through `wickra_gym_command`, one `{"cmd": ...}` object per call:
 
 | `cmd`     | Request fields             | Response                          |
 |-----------|----------------------------|-----------------------------------|
@@ -178,15 +170,7 @@ Everything goes through `wickra_gym_command`. Commands are JSON objects with a
 | `spec`    | —                          | `SpecInfo`                        |
 | `version` | —                          | `{"version":"…"}`                 |
 
-The response is returned via a caller-owned buffer with a length-out protocol —
-the callee never allocates memory the caller must free:
-
-1. Call with `out = NULL`, `cap = 0` to learn the response length `len`
-   (excluding the terminating NUL).
-2. Allocate `len + 1` bytes and call again; the response plus a NUL is written.
-
-Whenever `len < cap`, the response is written on that call, so a
-sufficiently-large buffer needs only one call.
+You own the buffer, as `run()` in `rollout.c` above shows: a first call with `out = NULL, cap = 0` returns the length of the answer, a second with `len + 1` bytes receives it and a NUL, and when `cap` already exceeds the length the first call writes it.
 
 **Mutating commands.** `step` mutates the environment, so the two-call idiom must
 not execute it twice. Each handle caches the response of the command it last
@@ -197,15 +181,14 @@ buffer-sizing retries it takes.
 
 Return codes:
 
-| Return | Meaning                                              |
-|--------|------------------------------------------------------|
-| `>= 0` | Response length in bytes (excluding the NUL).        |
-| `-1`   | A required pointer (`handle` or `cmd_json`) is null. |
-| `-2`   | `cmd_json` is not valid UTF-8.                        |
-| `-3`   | A panic was caught at the boundary.                  |
+| Return | Meaning |
+|--------|---------|
+| `>= 0` | Length of the answer, the NUL not counted. |
+| `-1` `WICKRA_GYM_ERR_NULL` | `handle` or `cmd_json` is `NULL`. |
+| `-2` `WICKRA_GYM_ERR_UTF8` | `cmd_json` is not UTF-8. |
+| `-3` `WICKRA_GYM_ERR_PANIC` | The core panicked; the panic stopped at the boundary. |
 
-Domain errors (a bad spec, an out-of-range action) are **not** negative — they
-come back in-band as `{"ok":false,"error":...}` JSON in the buffer.
+A `step` before `load` or `reset`, after the episode ended, or with an action outside the space returns no code; the answer reads `{"ok":false,"error":"..."}`.
 
 ### Header generation
 
@@ -225,25 +208,13 @@ reward semantics.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+`load` is where the work happens: it builds the whole feature tensor, about 204 µs for 10 000 bars in the Rust core; every `wickra_gym_command` with a `step` after that is a row lookup plus the JSON answer written into your buffer ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
 - **C and C++ API page:** <https://gym.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/c)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Examples:** [`examples/c/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/c) — `rollout.c` and `rollout.cpp`, the golden check `golden_test.c` and `streaming_test.c`
+- **Repository:** <https://github.com/wickra-lib/wickra-gym>
 
 ## Security
 

@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for C#. `dotnet add package Wickra.Gym` — prebuilt native library, no system dependencies.**
+**A Gymnasium-style backtest environment for .NET reinforcement learning — for C#. `dotnet add package Wickra.Gym` — prebuilt native library, no system dependencies.**
 
 .NET bindings for [`wickra-gym`](https://github.com/wickra-lib/wickra-gym) over
 the C ABI hub, via source-generated P/Invoke. Build an `Env` from a spec JSON,
@@ -24,12 +24,7 @@ protocol the CLI and every other binding speak, returning the same bytes.
 dotnet add package Wickra.Gym
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_gym`) must be resolvable on the
-loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH`
-on macOS — or beside the assembly, where the bundled resolver finds it.
+`Wickra.Gym` carries the C library per runtime identifier under `runtimes/<rid>/native/`. `DllResolver` loads it from there, from the app directory or from `PATH`, and only accepts a library that exports `wickra_gym_version`, so a different `wickra_gym` on the path is skipped. The package targets .NET 8 or later.
 
 ## Quick start
 
@@ -63,25 +58,14 @@ answered with a column of constant zeros.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+A rollout in C# is one `load` — the tensor build, about 2.58 ms for 100 000 bars in Rust — and then cheap `step` commands, each a P/Invoke into a row lookup; 100 steps and a reset take about 43 µs in the core ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
 - **C# API page:** <https://gym.wickra.org/api/csharp>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/csharp)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **NuGet package:** [Wickra.Gym](https://www.nuget.org/packages/Wickra.Gym)
+- **Example:** [`examples/csharp/Rollout/Program.cs`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/csharp/Rollout/Program.cs)
+- **Repository:** <https://github.com/wickra-lib/wickra-gym>
 
 ## Security
 

@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Node.js. `npm install wickra-gym` — prebuilt native binary, no system dependencies.**
+**A trading-RL environment with constant-time steps — for Node.js. `npm install wickra-gym` — prebuilt native binary, no system dependencies.**
 
 A deterministic, Gymnasium-compatible backtest environment, powered by Rust. The
 whole candle dataset is precomputed once into a fixed feature tensor, so each
@@ -24,12 +24,7 @@ produce a byte-identical trajectory across every language binding.
 npm install wickra-gym
 ```
 
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-The correct native binary is pulled in automatically as an optional dependency
-for your platform (Linux / macOS / Windows, x64 / arm64).
+Of the six `wickra-gym-<platform>` packages listed as optional dependencies (`wickra-gym-darwin-arm64`, `wickra-gym-linux-x64-gnu`, `wickra-gym-win32-x64-msvc` …), npm installs the one for your machine; Node 22 or newer.
 
 ## Quick start
 
@@ -59,10 +54,7 @@ const step = JSON.parse(env.command(JSON.stringify({ cmd: 'step', action: 2 })))
 console.log(step.reward, step.terminated)
 ```
 
-The surface is a single JSON command boundary — the same one every language
-binding forwards verbatim. Commands: `load`, `reset`, `step`, `spec`, `version`.
-Domain errors come back as `{"ok": false, "error": ...}`; a bad spec throws at
-construction.
+`env.command` takes one JSON string per call — `load` the candles, `reset` with a seed, `step` with an action, or ask for the `spec` or `version`. `new Env(spec)` throws if the core rejects the spec; after that nothing throws: stepping before `reset`, past the end of the episode or with an action the space does not have returns `{"ok":false,"error":"..."}`.
 
 ### Determinism
 
@@ -72,25 +64,13 @@ for the observation and reward semantics.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+A `step` in the Rust core only reads one tensor row — 100 of them plus a `reset` take about 43 µs ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)) — so what remains per step in Node is building the command string and `JSON.parse` of the answer.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
 - **Node.js API page:** <https://gym.wickra.org/api/node>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/node)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/node/rollout.js`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/node/rollout.js) runs the `momentum_discrete` spec over its candle dataset with a fixed long policy
+- **Repository:** <https://github.com/wickra-lib/wickra-gym>
 
 ## Security
 

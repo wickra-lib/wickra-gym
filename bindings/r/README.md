@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for R. `install.packages("wickragym", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
+**Reinforcement-learning rollouts over candle data, inside R — for R. `install.packages("wickragym", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
 R bindings for [wickra-gym](https://github.com/wickra-lib/wickra-gym) — a
 deterministic, Gymnasium-compatible backtest environment — over the C ABI, via
@@ -26,14 +26,7 @@ From r-universe:
 install.packages("wickragym", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
-
-The package links the native `wickra_gym` C ABI library. Point the build at its
-header and library directories:
+On install, `configure` fetches the `wickra-gym-c` archive of this exact version from the GitHub release (base R's `download.file`, retried for about two minutes) and bundles the library with the package; the `.Call` glue still needs a C compiler, Rtools on Windows. To use a library built from a checkout instead, set both directories before installing:
 
 ```sh
 export WKGYM_INC=/path/to/wickra-gym/bindings/c/include
@@ -41,8 +34,7 @@ export WKGYM_LIB=/path/to/wickra-gym/target/release   # holds libwickra_gym.*
 R CMD INSTALL bindings/r
 ```
 
-At run time the loader must find the shared library (via `PATH` on Windows,
-`LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS).
+Such a local library is found at run time through `LD_LIBRARY_PATH` (Linux), `DYLD_LIBRARY_PATH` (macOS) or `PATH` (Windows).
 
 ## Quick start
 
@@ -71,30 +63,17 @@ step  <- wkgym_command(env, '{"cmd":"step","action":2}')
 cat(step, "\n")
 ```
 
-Commands: `load`, `reset`, `step`, `spec`, `version`. Domain errors come back as
-`{"ok":false,"error":...}`; a bad spec raises an R error.
+`wkgym_command` understands `load`, `reset`, `step`, `spec` and `version`. A bad spec stops `wkgym_new` with an R error; an R session that steps too early, too late or with an unknown action gets a string reading `{"ok":false,"error":"..."}` back instead.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+In R the expensive call is `load`, which builds the feature tensor — about 39 million bars a second in Rust at 100 000 bars; each `step` after it is a `.Call` into a row lookup ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
 - **R API page:** <https://gym.wickra.org/api/r>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/r)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/r/rollout.R`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/r/rollout.R)
+- **Repository:** <https://github.com/wickra-lib/wickra-gym>
 
 ## Security
 

@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for WASM. `npm install wickra-gym-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
+**An RL backtest environment that runs in the browser — for WASM. `npm install wickra-gym-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
 A deterministic, Gymnasium-compatible backtest environment compiled to
 WebAssembly, for running rollouts directly in the browser (or any WASM host).
@@ -64,25 +64,13 @@ construction.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+In the browser the tensor is built on one thread, without rayon, and the golden tests pin it to the parallel native build; a `step` is a row lookup either way. The native figures are in [BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md) (a `reset` and 100 steps in about 43 µs); the WebAssembly build is not timed there.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
 - **WebAssembly API page:** <https://gym.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/wasm)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/wasm/rollout.html`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/wasm/rollout.html), a page that imports the `--target web` build from `bindings/wasm/pkg` and runs a rollout on an SMA feature
+- **Repository:** <https://github.com/wickra-lib/wickra-gym>
 
 ## Security
 
