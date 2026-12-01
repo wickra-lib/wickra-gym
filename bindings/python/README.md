@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Python. `pip install wickra-gym` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
+**A Gymnasium environment for trading RL, with O(1) steps — for Python. `pip install wickra-gym` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
 A deterministic, [Gymnasium](https://gymnasium.farama.org/)-compatible backtest
 environment. The whole candle dataset is precomputed once into a fixed feature
@@ -25,8 +25,7 @@ binding.
 pip install wickra-gym
 ```
 
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
+NumPy comes with it. `WickraGymEnv` also needs Gymnasium, which the `gym` extra pulls in: `pip install "wickra-gym[gym]"`. `RawEnv`, the plain command surface, works without it.
 
 ## Quick start
 
@@ -135,29 +134,18 @@ reset = json.loads(env.command(json.dumps({"cmd": "reset", "seed": 0})))
 step = json.loads(env.command(json.dumps({"cmd": "step", "action": 2})))
 ```
 
-Commands: `load`, `reset`, `step`, `spec`, `version`. Domain errors come back as
-`{"ok": false, "error": ...}`; a bad spec raises `ValueError` at construction.
+`RawEnv` understands `load` (the candles), `reset` (with a `seed`), `step` (with an `action`), `spec` and `version`. A spec the core rejects raises `ValueError` when you construct `RawEnv` or `WickraGymEnv`; anything wrong with a later command — `step` before `load` or `reset`, a step after the episode ended, an action outside the space — comes back in the answer as `{"ok":false,"error":"..."}` instead of raising.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+In Rust, `reset` plus 100 `step`s take about 43 µs whatever the observation width (5, 20 or 50 columns), because a step only indexes the precomputed tensor ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)). From Python each `step` also pays for one `json.loads` (`RawEnv`) or the conversion into a NumPy observation (`WickraGymEnv`).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **Python API page:** <https://gym.wickra.org/api/python>
+- **Gymnasium details:** [`docs/GYMNASIUM.md`](https://github.com/wickra-lib/wickra-gym/blob/main/docs/GYMNASIUM.md) — how the spaces are derived, `make` and `register`
+- **Example:** [`examples/python/rollout.py`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/python/rollout.py), the rollout shown above
 - **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/python)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

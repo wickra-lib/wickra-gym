@@ -1,9 +1,6 @@
 # Wickra Gym — C / C++ examples
 
-The Wickra Gym C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_gym.h`](../../bindings/c/include/wickra_gym.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_gym.hpp`](../../bindings/c/include/wickra_gym.hpp), the C++ one.
+Four programs against the wickra-gym C library. `rollout.c` and `rollout.cpp` play the `momentum_discrete` episode; `golden_test.c` replays every case in `golden/` and `streaming_test.c` checks that stepping through the tensor matches the batch precompute — both are `ctest` cases in CI. All include [`wickra_gym.h`](../../bindings/c/include/wickra_gym.h); `rollout.cpp` uses the move-only C++ class from [`wickra_gym.hpp`](../../bindings/c/include/wickra_gym.hpp) instead of the bare handle.
 
 ## Build the library
 
@@ -13,19 +10,13 @@ From the workspace root:
 cargo build -p wickra-gym-c --release
 ```
 
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_gym.so`     | `-lwickra_gym` |
-| macOS    | `libwickra_gym.dylib`  | `-lwickra_gym` |
-| Windows (MSVC) | `wickra_gym.dll` | `wickra_gym.dll.lib` (import lib) |
-
-A static library (`libwickra_gym.a` / `wickra_gym.lib`) is emitted alongside.
+The result in `target/release/` is `libwickra_gym.so` (Linux), `libwickra_gym.dylib` (macOS) or `wickra_gym.dll` plus the import library `wickra_gym.dll.lib` (Windows, MSVC), next to the static `libwickra_gym.a` / `wickra_gym.lib`.
 
 ## Build and run the examples
 
 ### With CMake (portable, used by CI)
+
+CMake passes the data directory in as `DATA_DIR`, which `rollout.c` reads the spec and candles from:
 
 ```sh
 cmake -S examples/c -B examples/c/build
@@ -48,12 +39,11 @@ gcc examples/c/rollout.c -DDATA_DIR=\"examples/data\" -I bindings/c/include targ
 
 | Example | What it does |
 |---------|--------------|
-| `rollout.c` | A minimal C example: load a spec and its candle dataset over the wickra-gym C |
-| `rollout.cpp` | A minimal C++ example: load a spec and its candle dataset, then drive a fixed long policy and print each step. |
+| `rollout.c` | Reads the spec and `candles.json` as text, builds the `load` command by string concatenation, then steps action `2` and prints each raw answer. |
+| `rollout.cpp` | The same episode through the C++ wrapper, which frees the environment when it goes out of scope. |
+| `golden_test.c` | For each committed `golden/<case>`: spec, candles, blessed seed and policy in, the trajectory compared byte for byte. |
+| `streaming_test.c` | Proves the two-call idiom advances exactly one bar per `step`: on an inline dataset with an `Sma(3)` column, every streamed observation must equal the batch tensor's row. |
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_gym.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+`wickra_gym_new` → `load` → `reset` → `step` … → `wickra_gym_free`. Because a `step` changes the environment, the handle keeps a measured answer until it is written, so the measure-then-write pair still advances the episode by one step; the return codes are in [`bindings/c/README.md`](../../bindings/c/README.md).

@@ -1,7 +1,6 @@
 # Documentation
 
-These pages are the guides that live beside the code, because they describe how
-this repository behaves and have to change in the same commit the behaviour does.
+The guides to wickra-gym's spec and behaviour. They sit next to the crates because a change to how an observation column is built or a reward is computed has to update them in the same commit.
 
 | Page | What it answers |
 |------|-----------------|
@@ -12,30 +11,18 @@ this repository behaves and have to change in the same commit the behaviour does
 | [GYMNASIUM.md](GYMNASIUM.md) | The `gymnasium.Env` subclass, registration, and what it wraps |
 | [Cookbook.md](Cookbook.md) | Worked environments |
 
-The API reference for each language is generated from the source rather than
-committed here — `cargo doc` for Rust, the `.d.ts` beside the Node binding, the
-docstrings in the Python module, the C header. Keeping a second copy in this
-repository would drift from the code that generates it, and a reader opening
-`docs/` would have no way to tell which copy was current.
+Per-language API references come out of the code and are not copied into this folder: rustdoc for `wickra-gym-core`, the committed `index.d.ts` of the Node addon, the typed stubs in `wickra_gym/__init__.pyi`, and `wickra_gym.h` for C. The indicator names an `ObsSpec` uses resolve through the Wickra core, documented at <https://docs.wickra.org>.
 
-The indicator library the environment resolves names through documents itself at
-<https://docs.wickra.org>.
-
-What stays here is what a generator cannot produce: the meaning of a field, the
-reason a case is refused rather than answered, and the worked examples.
+What these pages add is what no generated reference says: what a spec field means, why the environment refuses a spec instead of filling a column with zeros, and complete example environments.
 
 Elsewhere in the repository:
 
-- [`../ARCHITECTURE.md`](../ARCHITECTURE.md) — the crate and binding layout
-- [`../BENCHMARKS.md`](../BENCHMARKS.md) — what is measured and how
+- [`../ARCHITECTURE.md`](../ARCHITECTURE.md) — crates, bindings, and where the feature tensor is built
+- [`../BENCHMARKS.md`](../BENCHMARKS.md) — the rollout and `build_tensor` timings and how they were taken
 - [`../golden/README.md`](../golden/README.md) — the cross-language rollouts and how to re-bless them
-- [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — how to build, test and propose a change
+- [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — building and testing the ten bindings before a pull request
 - [`../THREAT_MODEL.md`](../THREAT_MODEL.md) — what the environment does and does not touch
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-gym-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`gym.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+[gym.wickra.org](https://gym.wickra.org) is a VitePress site built from the separate [wickra-gym-site](https://github.com/wickra-lib/wickra-gym-site) repository; changes to the website go there, changes to the pages above come with the code they describe.

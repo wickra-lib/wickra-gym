@@ -33,7 +33,7 @@ gym = ["gymnasium>=0.29,<2"]
 test = ["pytest>=7"]
 
 [project.urls]
-Homepage = "https://github.com/wickra-lib/wickra-gym"
+Homepage = "https://gym.wickra.org"
 Repository = "https://github.com/wickra-lib/wickra-gym"
 Issues = "https://github.com/wickra-lib/wickra-gym/issues"
 

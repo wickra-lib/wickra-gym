@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-gym/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-gym",
+  "homepage": "https://gym.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",

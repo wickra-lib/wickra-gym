@@ -5,6 +5,8 @@ Runnable rollouts in every language wickra-gym binds to. Each one loads the
 drives a fixed "always long" policy (discrete action `2`) until the episode
 truncates.
 
+Every command block below is what the `examples` job of [`ci.yml`](../.github/workflows/ci.yml) runs, from the repository root; the C and C++ programs also run as `ctest` cases in the C ABI job.
+
 ## What every example prints
 
 Because every binding forwards the same JSON commands to the same Rust core, the
@@ -23,8 +25,6 @@ step 4: reward +2.120121  equity +9.165378  terminated=false truncated=true
 
 ## Rust — `examples/rust/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
 cargo run -q --manifest-path examples/rust/Cargo.toml
 ```
@@ -35,8 +35,7 @@ cargo run -q --manifest-path examples/rust/Cargo.toml
 
 ## C / C++ — `examples/c/`
 
-Build the library first (`cargo build -p wickra-gym-c --release`), then build and run
-the examples via CMake, as the CI C ABI job does:
+CMake builds the rollouts and the two test programs against `target/release` after a `cargo build -p wickra-gym-c --release`:
 
 ```bash
 cmake -S examples/c -B examples/c/build
@@ -46,12 +45,10 @@ ctest --test-dir examples/c/build -C Release --output-on-failure
 
 | Example | What it does |
 | --- | --- |
-| `rollout.c` | A minimal C example: load a spec and its candle dataset over the wickra-gym C |
+| `rollout.c` | Reads the spec and `candles.json` as text, assembles the `load` command by hand, steps the long policy and prints each answer — no JSON parser involved. |
 | `rollout.cpp` | A minimal C++ example: load a spec and its candle dataset, then drive a fixed long policy and print each step. |
 
 ## C# — `examples/csharp/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 dotnet run --project examples/csharp/Rollout
@@ -63,8 +60,6 @@ dotnet run --project examples/csharp/Rollout
 
 ## Go — `examples/go/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
 cd examples/go && go run .
 ```
@@ -74,8 +69,6 @@ cd examples/go && go run .
 | `rollout.go` | A runnable Go example: load the momentum_discrete spec and its candle dataset over the wickra-gym C ABI binding, then drive a fixed long policy and print each step. |
 
 ## R — `examples/r/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 R CMD INSTALL bindings/r
@@ -88,8 +81,6 @@ Rscript examples/r/rollout.R
 
 ## Java — `examples/java/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
 mvn -f bindings/java/pom.xml -q install -DskipTests
 mvn -f examples/java/pom.xml -q compile exec:exec  -Dnative.lib.dir="$PWD/target/release"
@@ -100,8 +91,6 @@ mvn -f examples/java/pom.xml -q compile exec:exec  -Dnative.lib.dir="$PWD/target
 | `src/main/java/org/wickra/gym/examples/Rollout.java` | A runnable Java example: load the momentum_discrete spec and its candle dataset over the wickra-gym C ABI binding, then drive a fixed long policy and print each step. |
 
 ## Python — `examples/python/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
@@ -117,8 +106,6 @@ python examples/python/rollout.py
 
 ## Node.js — `examples/node/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
 ( cd bindings/node && npm install --no-audit --no-fund && npx napi build --platform --release )
 ( cd examples/node && npm install --no-audit --no-fund )
@@ -131,8 +118,7 @@ node examples/node/rollout.js
 
 ## WASM — `examples/wasm/`
 
-Build the WASM package, serve the repository root, and open the page in a browser;
-the module script inside it is what runs (CI parses it with `node --check`):
+`rollout.html` is a real browser page: it imports the `--target web` build from `bindings/wasm/pkg`, so serve the repository root over HTTP and open it. CI cannot open a browser, so it pulls the module script out of the page and runs `node --check` on it:
 
 ```bash
 wasm-pack build bindings/wasm --target web
@@ -141,13 +127,11 @@ python -m http.server 8000     # then open http://localhost:8000/examples/wasm/
 
 | Example | What it does |
 | --- | --- |
-| `rollout.html` | A runnable example against this binding. |
+| `rollout.html` | `await init()`, then an `Env` with an `Sma(3)` feature, a `load`, a `reset` and six steps of one action, shown as a table in the page. |
 
 ## Example datasets
 
-The examples read from [`examples/data/`](data/): `candles.json`, `candles_micro.json`. The
-cross-language golden fixtures, which every binding is checked against byte for
-byte, live in [`../golden/`](../golden).
+[`data/`](data/) holds `candles.json` (the 30 bars every rollout above loads), `candles_micro.json` (bars with bid/ask levels for the order-book features), `series/BTCUSDT.csv` (what the Rust example reads) and the specs under `specs/`: `momentum_discrete` and `momentum_continuous`, the `logreturn` and `sharpe` rewards, and `micro_book`. Byte-exact expected trajectories for every binding are kept separately in [`../golden/`](../golden).
 
 ## Data (`data/`)
 

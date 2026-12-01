@@ -1,7 +1,6 @@
 # Wickra Gym examples — Go
 
-Runnable Go examples for the [Wickra Gym Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`rollout.go` drives the `momentum_discrete` episode through the [Go binding](../../bindings/go): `load`, `reset` with seed 42, then action `2` until truncation, each answer decoded with `json.Unmarshal`. Its module resolves the binding from this checkout, so cgo links whatever library sits in `bindings/go/lib/<goos>_<goarch>/` — stage one first (Linux x86-64 shown):
 
 ```bash
 cargo build -p wickra-gym-c --release
@@ -11,7 +10,7 @@ cp target/release/libwickra_gym.so bindings/go/lib/linux_amd64/
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
+From the repository root, as the CI `examples` job runs it:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +20,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `rollout.go` | A runnable Go example: load the momentum_discrete spec and its candle dataset over the wickra-gym C ABI binding, then drive a fixed long policy and print each step. |
+| `rollout.go` | Prints the reset observation and, per step, reward, running equity and the two done flags. |

@@ -29,14 +29,7 @@ steps for fast RL rollouts over 495 streaming indicators.** The whole dataset is
 precomputed once into a fixed feature tensor, so `step()` is a pure array index —
 and the same seed produces a byte-identical trajectory in every language.
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib).** Built on the
-same deterministic engine and ten-language binding surface as
-[wickra-backtest](https://github.com/wickra-lib/wickra-backtest),
-[wickra-benchmark](https://github.com/wickra-lib/wickra-benchmark) and the rest.
+Install lines per language and the step and tensor benchmarks are on **[gym.wickra.org](https://gym.wickra.org)**; the reward uses the fill and PnL model of [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), and the indicator features come from the [Wickra core](https://github.com/wickra-lib/wickra).
 
 `wickra-gym` turns a candle dataset plus an observation/action/reward
 specification into a reinforcement-learning environment. It precomputes every
@@ -52,9 +45,10 @@ Python additionally ships a real **`gymnasium.Env` subclass** as its primary
 consumer.
 
 ```python
-import json, wickra_gym
+import json
+from wickra_gym import WickraGymEnv
 
-env = wickra_gym.GymEnv(json.dumps({
+spec = json.dumps({
     "dataset_ref": "demo", "symbol": "BTCUSDT",
     "observation": {"features": [
         {"kind": "indicator", "name": "Rsi", "params": [14]},
@@ -62,7 +56,11 @@ env = wickra_gym.GymEnv(json.dumps({
     "action_space": {"type": "discrete", "n": 3},
     "reward": "pnl",
     "episode": {"max_steps": 256, "warmup": 14},
-}))
+})
+candles = [{"ts": i, "open": 100 + i, "high": 100 + i, "low": 100 + i, "close": 100 + i}
+           for i in range(300)]
+
+env = WickraGymEnv(spec, candles)   # a gymnasium.Env
 obs, info = env.reset(seed=7)
 obs, reward, terminated, truncated, info = env.step(2)
 ```
@@ -73,10 +71,7 @@ languages, byte for byte.
 
 ## Status
 
-**0.2.3 — the current release.** The core, the CLI, all ten language bindings,
-the golden trajectory corpus, the property + fuzz suites, the benchmarks and one
-runnable example per language are built and green across Linux, macOS and
-Windows. Track progress in [ROADMAP.md](ROADMAP.md) and
+**0.2.3 — the current release.** `wickra-gym-core`, the `wickra-gym` CLI, the bindings in ten languages, the golden trajectory corpus, the property and fuzz suites, the step benchmarks and one rollout example per language build and pass on Linux, macOS and Windows. Track progress in [ROADMAP.md](ROADMAP.md) and
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
@@ -206,17 +201,17 @@ precompute. One runnable example per language lives under
 [`examples/`](examples); per-binding quickstarts are in each
 `bindings/<lang>/README.md`.
 
-| Language | Binding | Package |
-| -------- | ------- | ------- |
-| Rust | `wickra-gym-core` (native) | crates.io |
-| Python | PyO3 (native) + `gymnasium.Env` | PyPI |
-| Node.js | napi (native) | npm |
-| WASM | wasm-bindgen (native) | npm |
-| C / C++ | C ABI | header + library |
-| C# | C ABI (P/Invoke) | NuGet |
-| Go | C ABI (cgo) | Go module |
-| Java | C ABI (FFM/Panama) | Maven |
-| R | C ABI (`.Call`) | R-universe |
+| Language | Entry point | Package |
+| -------- | ----------- | ------- |
+| Rust | `wickra_gym_core::Env` | `wickra-gym-core` on crates.io |
+| Python | `WickraGymEnv`, a `gymnasium.Env`; `RawEnv` for the JSON surface | `wickra-gym` on PyPI |
+| Node.js | `Env` (napi-rs addon) | `wickra-gym` on npm |
+| WASM | `Env` (wasm-bindgen) | `wickra-gym-wasm` on npm |
+| C / C++ | `wickra_gym_new` · `wickra_gym_command` · `wickra_gym_free` | header + library in each release |
+| C# | `Env : IDisposable` (P/Invoke) | `Wickra.Gym` on NuGet |
+| Go | `wickra.New` (cgo) | `wickra-gym-go` module |
+| Java | `Env implements AutoCloseable` (FFM) | `org.wickra:wickra-gym` on Maven Central |
+| R | `wkgym_new` · `wkgym_command` (`.Call`) | `wickragym` on r-universe |
 
 ## Project layout
 
@@ -244,8 +239,7 @@ cargo build --workspace --all-features                 # Rust core + CLI + C ABI
 R CMD INSTALL bindings/r                               # R
 ```
 
-The C-ABI consumers (C/C++, C#, Go, Java, R) need the C ABI library first —
-`cargo build --release -p wickra-gym-c` — on the loader path.
+The first line already builds `wickra-gym-c`; C#, Go, Java, R and the C examples then load that library, so put its directory on the loader path, or build it alone with `cargo build --release -p wickra-gym-c`.
 
 ## Testing
 
@@ -262,14 +256,14 @@ asserts the ten surfaces stayed in step.
 
 ## Requirements
 
-- **Rust 1.87+** — the workspace MSRV; the Node binding needs **Rust 1.88**.
+- **Rust 1.87+** — `rust-version` of the gym workspace; building the Node addon takes **Rust 1.88**.
 - **Python 3.9+** — the Python binding (the `gymnasium.Env` subclass needs 3.10+).
 - **Node 22+** — the Node binding.
 - **Go 1.23+** — the Go binding.
 - **Java 22+** — the Java binding.
 - **R 4.1+** — the R package.
 - **.NET 8+** — the C# binding.
-- A **C11 / C++17** compiler with CMake for the C and C++ examples.
+- A **C11 / C++17** compiler and CMake, for the rollouts in `examples/c`.
 
 ## Benchmarks
 
@@ -280,38 +274,14 @@ sequential) live in `crates/gym-bench`; numbers and methodology are in
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+wickra-gym is assembled from two other Wickra repositories and pairs naturally with two more:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the whole indicator registry
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a live vector over the indicator registry, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra**](https://github.com/wickra-lib/wickra) — `wickra-core` computes every indicator column of the feature tensor; the CLI reads candle CSVs with `wickra-data`'s `CandleReader`.
+- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — its fill and PnL model is what the `pnl` reward measures.
+- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — seeded synthetic OHLCV, book and funding data to train on when real history is not the point.
+- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — the same indicator features as plain matrices, for supervised models rather than an environment.
 
-The screener's own guides live in [`docs/`](docs/) beside the code; its site,
-with the in-browser demo and the benchmark figures, is at
-[screener.wickra.org](https://screener.wickra.org). The indicator library's
-reference is at [docs.wickra.org](https://docs.wickra.org) and the org landing
-page at [wickra.org](https://wickra.org).
+Indicator names and parameters are documented on [docs.wickra.org](https://docs.wickra.org); every other Wickra product is listed at [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

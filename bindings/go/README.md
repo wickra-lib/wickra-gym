@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Go. `go get github.com/wickra-lib/wickra-gym-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
+**Seeded RL rollouts over a precomputed feature tensor — for Go. `go get github.com/wickra-lib/wickra-gym-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
 Go bindings for [wickra-gym](https://github.com/wickra-lib/wickra-gym) — a
 deterministic, Gymnasium-compatible backtest environment — over the C ABI via
@@ -19,29 +19,15 @@ cgo. A rollout is byte-identical to every other language binding.
 
 ## Install
 
-Use the published **`wickra-gym-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
 go get github.com/wickra-lib/wickra-gym-go
 ```
 
-`wickra-gym-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_gym.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
-
-The native library (`libwickra_gym`) must be available at build and run time:
-place it under `lib/<os>_<arch>/` (git-ignored; staged from a release) and add
-that directory to your library search path.
+The release workflow publishes this directory as the standalone `wickra-gym-go` module, with `include/wickra_gym.h` and a prebuilt `wickra_gym` library for every supported `lib/<goos>_<goarch>/`; a C compiler for cgo is the one thing you add. The rpath finds the library on Linux and macOS, while a Windows executable needs `wickra_gym.dll` beside it or on `PATH`.
 
 ### Building from this repository (contributors)
 
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI and stage the library into the per-platform directory cgo
-links against:
+In the repository, `lib/<goos>_<goarch>/` is git-ignored and starts empty; put a library built from this checkout there before `go build` or `go test` — on Linux x86-64:
 
 ```bash
 cargo build -p wickra-gym-c --release
@@ -49,7 +35,7 @@ mkdir -p bindings/go/lib/linux_amd64
 cp target/release/libwickra_gym.so bindings/go/lib/linux_amd64/
 ```
 
-Then, with the library on the loader path, run `go test ./...` from this directory.
+With that directory on the loader path, `go test ./...` here runs the env, golden and streaming tests.
 
 ## Quick start
 
@@ -90,8 +76,7 @@ func main() {
 }
 ```
 
-Commands: `load`, `reset`, `step`, `spec`, `version`. Domain errors come back as
-`{"ok":false,"error":...}`; a bad spec returns an error from `New`.
+`Command` takes `load`, `reset`, `step`, `spec` or `version`. `New` returns an `error` for a spec the core rejects; a later mistake — no `load` yet, a step past the episode end, an action the space lacks — is no Go `error` but an answer reading `{"ok":false,"error":"..."}`.
 
 ### Header
 
@@ -100,24 +85,13 @@ Commands: `load`, `reset`, `step`, `spec`, `version`. Domain errors come back as
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+Go reaches the core's speed through two cgo calls per command: on `load`, 1 000 bars become a feature tensor in about 20.6 µs, and every `step` afterwards only reads a row ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **Go API page:** <https://gym.wickra.org/api/go>
+- **Example:** [`examples/go/rollout.go`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/go/rollout.go)
 - **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/go)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

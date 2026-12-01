@@ -1,14 +1,10 @@
 # Wickra Gym WASM examples
 
-Browser demos for the [Wickra Gym WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+[`rollout.html`](rollout.html) runs an episode of the [WebAssembly binding](../../bindings/wasm) in the browser: its module script imports the `--target web` build from `bindings/wasm/pkg`, calls `await init()`, builds an `Env` whose only feature is `Sma(3)`, loads a short inline candle series, resets with a fixed seed, takes six steps of one action and fills a table with each step's `Sma(3)`, close and reward.
 
 ## Build
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
+From the repository root:
 
 ```bash
 wasm-pack build bindings/wasm --target web
@@ -16,28 +12,20 @@ wasm-pack build bindings/wasm --target web
 
 ## Serve
 
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
+A module script and its `.wasm` load only over HTTP, never from `file://`; any static server at the repository root will do:
 
 ```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
+python -m http.server 8000      # or: npx http-server -p 8000
 ```
 
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
+Open `http://localhost:8000/examples/wasm/rollout.html`. CI has no browser for that, so the examples job cuts the `<script type="module">` out of the page and runs `node --check` on it, which at least catches a syntax error before a reader does.
 
 ## Demos
 
 | Demo | What it shows |
 |------|---------------|
-| `rollout.html` | A runnable example against this binding. |
+| `rollout.html` | The `init` → `Env` → `load` → `reset` → `step` sequence in a page, with the per-step table. |
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`examples/README.md`](../README.md) — the `momentum_discrete` rollout in the other nine languages.
