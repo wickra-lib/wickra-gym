@@ -19,7 +19,8 @@ upgrade to the newest release before reporting an issue.
 
 Please report suspected vulnerabilities privately via GitHub's
 [security advisories](https://github.com/wickra-lib/wickra-gym/security/advisories/new)
-form rather than a public issue. We aim to acknowledge within 72 hours.
+form rather than a public issue. You will have an
+acknowledgement within 5 working days.
 
 A trajectory that differs between two languages or two runs for the same seed and the
 same actions counts as a security defect here, because the determinism is what the
