@@ -2,11 +2,11 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "wickra-gym"
 abstract: >-
-  A reproducible, golden-verified benchmark suite for quant backtests: a curated,
-  hash-pinned collection of (strategy, dataset, expected report) cases that anyone
-  can recompute with the deterministic Wickra backtest engine and confirm
-  byte-for-byte in ten languages. The "ImageNet for trading-strategy
-  reproducibility". Exposed as a JSON-over-C-ABI data API in ten languages.
+  A Gymnasium-compatible backtest environment for reinforcement learning, built on
+  the Wickra core: candles and a JSON spec are precomputed into a fixed feature
+  tensor, so a step is an array lookup and the same seed gives a byte-identical
+  trajectory in every language. Exposed as a JSON-over-C-ABI data API in ten
+  languages.
 type: software
 version: "0.2.3"
 date-released: "2026-11-27"
@@ -21,7 +21,7 @@ license:
 keywords:
   - trading
   - backtest
-  - benchmark
+  - reinforcement-learning
+  - gymnasium
   - determinism
-  - reproducibility
   - finance
