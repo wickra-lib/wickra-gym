@@ -3,7 +3,7 @@
 `wickra-gym` is pre-1.0 and under active construction. This roadmap sketches
 direction, not commitments or dates.
 
-## Now (0.1.x) — foundation
+## Shipped — the foundation
 
 - The deterministic `wickra-gym-core`: feature extraction, the O(1) `FeatureTensor`,
   the observation/action/reward specs, and the seeded environment lifecycle.
