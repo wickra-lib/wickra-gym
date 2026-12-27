@@ -1,13 +1,13 @@
 # Wickra Gym examples — R
 
-Runnable R examples for the [Wickra Gym R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`rollout.R` runs the `momentum_discrete` episode through `wickragym` and parses each step's answer with `jsonlite::fromJSON`. The CI `examples` job installs the [R binding](../../bindings/r) from this checkout over a release build of the C library:
 
 ```bash
 cargo build -p wickra-gym-c --release
 R CMD INSTALL bindings/r
 ```
+
+`jsonlite` has to be installed too.
 
 ## Run
 
@@ -19,4 +19,4 @@ Rscript examples/r/rollout.R
 
 | Example | What it does |
 |---------|--------------|
-| `rollout.R` | A runnable R example: load the momentum_discrete spec and its candle dataset over the wickra-gym C ABI binding, then drive a fixed long policy and print each step. |
+| `rollout.R` | `wkgym_new`, then `load`, `reset` with seed 42 and steps of action `2`, printing reward and running equity per step. |

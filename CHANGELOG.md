@@ -6,11 +6,46 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-27
+
+Corrected documentation and refreshed dependencies; the library code is unchanged.
+
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
+- **The family pins follow the owners' releases.** `wickra-backtest` =0.2.3 ->
+  =0.2.4, `wickra-exchange` =0.2.3 -> =0.2.4 -- the exact pins this repository
+  keeps on its siblings move to the versions those repositories release in the
+  same train, and every tracked lockfile follows.
+- **A release is not measured by Codecov.** A version bump changes generated
+  version strings, which counted as untested lines; the tests run as before.
+- **macOS is tested once, after the merge.** `ci.yml` runs a pull request on
+  Linux and Windows; the push to `main` adds one macOS job that runs the same steps
+  for every binding, and a release publishes only once that run is green.
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
+- **A release no longer asks Maven Central for its own version.** The check
+  whether a version is already on Maven Central read it with `mvn help:evaluate`,
+  which first downloads maven-help-plugin from Central; under Central's
+  throttling (429) that download failed a release's Maven job. The version is
+  now read from `bindings/java/pom.xml` directly.
+- **The quick starts of the READMEs run.** Those with an `Rsi(14)` set `warmup` to 14 and
+  were refused, it needs 15; the C# and Java ones loaded no candles; the Go one imports the
+  module `go get` installs, `wickra-gym-go`; the npm WebAssembly package has no `init()`.
+- **Dependency updates from Dependabot (#120-#123):** `@napi-rs/cli` 3.11.1 in the
+  Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0, `exec-maven-plugin` 3.7.0
+  and thirteen GitHub Actions.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230, `ecdsa` 0.17.1 and
+  `pin-project-lite` 0.2.19:** `cargo deny check` failed on the advisories of
+  `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the yanked
+  `serde` 1.0.229 and `ecdsa` 0.17.0.
 
 ## [0.2.3] - 2026-11-27
 
@@ -610,7 +645,8 @@ It publishes the refreshed dependency tree and toolchain pins.
   config (`deny.toml`, `clippy.toml`, `lychee.toml`, `osv-scanner.toml`,
   `repo-metadata.toml`), and project governance and community docs.
 
-[Unreleased]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/wickra-lib/wickra-gym/compare/v0.2.0...v0.2.1

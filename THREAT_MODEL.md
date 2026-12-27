@@ -10,8 +10,9 @@ therefore narrow.
 - **Determinism** — the guarantee that a `(seed, policy)` pair yields a
   byte-identical trajectory across all ten languages. This is the core value; a
   silent divergence is the primary "security-relevant" failure.
-- **Supply-chain integrity** — the crate graph, the two git dependencies
-  (`wickra-backtest`, `wickra-exchange`), and the published packages.
+- **Supply-chain integrity** — the crate graph, the sibling crates it
+  builds on (`wickra-backtest`, and `wickra-exchange` for the optional `live`
+  feature, both from crates.io), and the published packages.
 
 ## Actors
 
@@ -24,13 +25,20 @@ therefore narrow.
   `cargo-deny` (advisories, licenses, bans, sources), OSV scanning, and OpenSSF
   Scorecard.
 
+## Trust boundary
+
+Everything from outside passes `Env`'s JSON commands or the CLI's file reader, and it
+is parsed there into typed specs, candles and actions before a tensor is built. Past
+that point the code trusts its values, the pinned engine crate and the caller.
+
 ## Threats and mitigations
 
 - **Nondeterminism** (a divergent trajectory) — the determinism invariants
   (`BTreeMap`, fixed observation layout, seeded-only RNG, fixed reduction order)
   plus cross-language golden tests and a parallel-equals-sequential test.
-- **Panic across the C ABI** — the C ABI hub catches unwinds and the release
-  profile uses `panic = "abort"`; malformed input returns an in-band error.
+- **Panic across the C ABI** — the release profile uses `panic = "abort"`, so a panic
+  ends the process and never unwinds into the caller; malformed input returns an
+  in-band error.
 - **Malicious input** — `deny_unknown_fields` on the spec, bounded parameters,
   and fuzz targets over the parse and step surfaces.
 - **Supply-chain compromise** — pinned dependencies, `cargo-deny`, OSV-Scanner,

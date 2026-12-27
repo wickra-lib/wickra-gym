@@ -1,40 +1,46 @@
 # Security Policy
 
-`wickra-gym` is a reproducibility tool: it recomputes a deterministic
-backtest report and a canonical hash from a curated `(strategy, dataset)` case
-and compares them against a frozen expectation. It places no orders, holds no
-secret material, and opens no authenticated connections. The attack surface is
-therefore narrow — principally the parsing of untrusted `BenchmarkCase`
-(strategy + expected report) and candle data JSON as it crosses the C ABI and
-WASM boundary. See [THREAT_MODEL.md](THREAT_MODEL.md) for the asset and
-trust-boundary breakdown.
+`wickra-gym` turns a candle dataset and an `EnvSpec` into a reinforcement-learning
+environment and steps through it. It places no orders, holds no secrets and opens no
+connection in its default build. What an attacker can reach is the JSON it parses:
+the spec, the candles of `load` and the action of `step`. See
+[THREAT_MODEL.md](THREAT_MODEL.md) for the assets and the trust boundary.
 
 ## Supported versions
 
-This project is pre-1.0 (alpha). Security fixes are applied to the latest
-released version, `0.2.3`, only; please upgrade to the newest release before
-reporting an issue.
+Security fixes are applied to the latest released version, `0.2.4`, only; please
+upgrade to the newest release before reporting an issue.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately via GitHub's
 [security advisories](https://github.com/wickra-lib/wickra-gym/security/advisories/new)
-form rather than a public issue. We aim to acknowledge within 72 hours.
+form rather than a public issue. You will have an
+acknowledgement within 5 working days.
 
-Because the entire product value is **determinism**, a report that a given
-`(spec, data)` yields a **different `report_hash` across two languages or two
-runs** is treated as a security-class defect: it breaks the verifiability
-guarantee. Please include the spec, the data, and both hashes.
+A trajectory that differs between two languages or two runs for the same seed and the
+same actions counts as a security defect here, because the determinism is what the
+library is for. Please send the spec, the candles, the seed and both trajectories.
 
 ## Scope
 
-In scope: memory-safety or panic issues reachable by parsing untrusted input at
-the FFI/WASM boundary; any cross-language or cross-run divergence of
-`report_hash` for identical input; canonicalization ambiguities.
+In scope: memory-safety faults and panics that untrusted input can cause at the C ABI
+or WASM boundary, and any divergence of a trajectory for identical input.
 
-Out of scope: the correctness of a strategy's economics; third-party registries;
-denial of service from pathologically large inputs supplied by the caller.
+Out of scope: whether an agent trained here makes money, third-party registries, and
+the memory or time of an input as large as the caller made it.
+
+## Checking a release file
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-gym
+```
+
+It works for the crates, the wheels and sdist, the NuGet package, the jar and the C
+ABI archives. For what a good answer looks like, for the npm packages and the signed
+tag, and for how the dependencies are kept, see
+[Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).

@@ -11,7 +11,7 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Java. `org.wickra:wickra-gym` — prebuilt native library inside the jar, no JNI, no system dependencies.**
+**Constant-time RL environment steps on the JVM — for Java. `org.wickra:wickra-gym` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
 Java bindings for [wickra-gym](https://github.com/wickra-lib/wickra-gym) — a
 deterministic, Gymnasium-compatible backtest environment — over the C ABI using
@@ -33,18 +33,17 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-gym</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-gym:0.2.3")
+implementation("org.wickra:wickra-gym:0.2.4")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+The jar holds the `wickra_gym` library under `/native/<os>-<arch>/`; `Native.java` copies it to a temporary file on first use unless `-Dnative.lib.dir` names another directory.
 
 ### Building from this repository (contributors)
 
@@ -65,38 +64,30 @@ String spec = """
      "reward":"pnl","episode":{"max_steps":256,"warmup":0}}
     """;
 
+String candles = java.util.stream.IntStream.range(0, 300)
+    .mapToObj(i -> "{\"ts\":" + i + ",\"open\":" + (100 + i) + ",\"high\":" + (100 + i)
+        + ",\"low\":" + (100 + i) + ",\"close\":" + (100 + i) + "}")
+    .collect(java.util.stream.Collectors.joining(","));
+
 try (Env env = new Env(spec)) {
-    // Build a candles JSON array and load it.
-    env.command("{\"cmd\":\"load\",\"candles\":[/* ... */]}");
+    env.command("{\"cmd\":\"load\",\"candles\":[" + candles + "]}");
     String reset = env.command("{\"cmd\":\"reset\",\"seed\":0}");
     String step = env.command("{\"cmd\":\"step\",\"action\":2}");
     System.out.println(step);
 }
 ```
 
-Commands: `load`, `reset`, `step`, `spec`, `version`. Domain errors come back as
-`{"ok":false,"error":...}`; a bad spec throws `IllegalArgumentException`.
+`command` accepts `load`, `reset`, `step`, `spec` and `version`. Only the constructor throws on a bad spec (`IllegalArgumentException`); a step before `reset`, after `done`, or with an out-of-range action is answered with `{"ok":false,"error":"..."}` like any other result.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md).
+From Java, `load` triggers the tensor build — some 48 million bars a second in the Rust core at 1 000 bars — and each `step` is an FFM downcall into a constant-time lookup ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-gym/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **Java API page:** <https://gym.wickra.org/api/java>
+- **Example:** [`Rollout.java`](https://github.com/wickra-lib/wickra-gym/blob/main/examples/java/src/main/java/org/wickra/gym/examples/Rollout.java) under `examples/java`
 - **Repository:** <https://github.com/wickra-lib/wickra-gym>
-- **Docs** (guides, spec reference, cookbook): <https://gym.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-gym/tree/main/examples/java)
-
-Wickra Gym ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

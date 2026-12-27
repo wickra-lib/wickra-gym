@@ -1,7 +1,6 @@
 # Wickra Gym examples — C#
 
-Runnable C# examples for the [Wickra Gym C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`Rollout/Program.cs` opens an `Env` from the [C# binding](../../bindings/csharp) with `using var`, loads `momentum_discrete` and its 30 candles, resets with seed 42 and steps action `2` until the episode truncates, reading every answer with `System.Text.Json`. The project references the binding, whose `DllResolver` looks for the C library in the Cargo `target/` tree as well, so a release build of it is all that is missing:
 
 ```bash
 cargo build -p wickra-gym-c --release
@@ -9,7 +8,7 @@ cargo build -p wickra-gym-c --release
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
+From the repository root, the command of the CI `examples` job:
 
 ```bash
 dotnet run --project examples/csharp/Rollout
@@ -19,4 +18,4 @@ dotnet run --project examples/csharp/Rollout
 
 | Example | What it does |
 |---------|--------------|
-| `Rollout/Program.cs` | A runnable C# example: load the momentum_discrete spec and its candle dataset over the wickra-gym C ABI binding, then drive a fixed long policy and print each step. |
+| `Rollout/Program.cs` | One `JsonDocument` per `step` answer, reward and equity printed with the same numbers as the Python rollout. |
