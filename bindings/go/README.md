@@ -46,7 +46,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	wickra "github.com/wickra-lib/wickra-gym/bindings/go"
+	wickra "github.com/wickra-lib/wickra-gym-go"
 )
 
 func main() {

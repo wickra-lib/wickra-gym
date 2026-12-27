@@ -16,6 +16,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   which first downloads maven-help-plugin from Central; under Central's
   throttling (429) that download failed a release's Maven job. The version is
   now read from `bindings/java/pom.xml` directly.
+- **The quick starts of the READMEs run.** Those with an `Rsi(14)` set `warmup` to 14 and
+  were refused, it needs 15; the C# and Java ones loaded no candles; the Go one imports the
+  module `go get` installs, `wickra-gym-go`; the npm WebAssembly package has no `init()`.
 - **Dependency updates from Dependabot (#120-#123):** `@napi-rs/cli` 3.11.1 in the
   Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0, `exec-maven-plugin` 3.7.0
   and thirteen GitHub Actions.

@@ -64,9 +64,13 @@ String spec = """
      "reward":"pnl","episode":{"max_steps":256,"warmup":0}}
     """;
 
+String candles = java.util.stream.IntStream.range(0, 300)
+    .mapToObj(i -> "{\"ts\":" + i + ",\"open\":" + (100 + i) + ",\"high\":" + (100 + i)
+        + ",\"low\":" + (100 + i) + ",\"close\":" + (100 + i) + "}")
+    .collect(java.util.stream.Collectors.joining(","));
+
 try (Env env = new Env(spec)) {
-    // Build a candles JSON array and load it.
-    env.command("{\"cmd\":\"load\",\"candles\":[/* ... */]}");
+    env.command("{\"cmd\":\"load\",\"candles\":[" + candles + "]}");
     String reset = env.command("{\"cmd\":\"reset\",\"seed\":0}");
     String step = env.command("{\"cmd\":\"step\",\"action\":2}");
     System.out.println(step);

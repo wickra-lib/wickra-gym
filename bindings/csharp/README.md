@@ -36,13 +36,17 @@ const string spec = """
  "observation":{"features":[{"kind":"indicator","name":"Rsi","params":[14]},
                             {"kind":"price","field":"close"}]},
  "action_space":{"type":"discrete","n":3},
- "reward":"pnl","episode":{"max_steps":256,"warmup":14}}
+ "reward":"pnl","episode":{"max_steps":256,"warmup":15}}
 """;
 
+var candles = string.Join(",", Enumerable.Range(0, 300).Select(i =>
+    $$"""{"ts":{{i}},"open":{{100 + i}},"high":{{100 + i}},"low":{{100 + i}},"close":{{100 + i}}}"""));
+
 using var env = new Env(spec);
-env.Command("""{"cmd":"load","candles":[ … ]}""");
+env.Command($$"""{"cmd":"load","candles":[{{candles}}]}""");
 string reset = env.Command("""{"cmd":"reset","seed":7}""");
 string step = env.Command("""{"cmd":"step","action":2.0}""");
+Console.WriteLine(step);   // reward 1: long, and the close rose by one
 ```
 
 The dataset is precomputed once into a fixed feature tensor, so every `step` is a

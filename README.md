@@ -55,7 +55,7 @@ spec = json.dumps({
         {"kind": "price", "field": "close"}]},
     "action_space": {"type": "discrete", "n": 3},
     "reward": "pnl",
-    "episode": {"max_steps": 256, "warmup": 14},
+    "episode": {"max_steps": 256, "warmup": 15},
 })
 candles = [{"ts": i, "open": 100 + i, "high": 100 + i, "low": 100 + i, "close": 100 + i}
            for i in range(300)]

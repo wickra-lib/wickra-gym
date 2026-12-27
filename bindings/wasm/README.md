@@ -21,22 +21,20 @@ native parallel build — so a WASM rollout matches every other language binding
 ## Install
 
 ```bash
-npm install wickra-gym-wasm
+npm install wickra-gym-wasm    # wasm-pack's bundler build: ready on import, no init()
 ```
 
 ### Building from this repository (contributors)
 
 ```sh
-wasm-pack build --target web       # for bundlers / browsers
+wasm-pack build --target web       # for a page without a bundler; it awaits init() first
 wasm-pack build --target nodejs    # for Node.js (used by the tests)
 ```
 
 ## Quick start
 
 ```js
-import init, { Env } from "wickra-gym-wasm";
-
-await init();
+import { Env } from "wickra-gym-wasm";
 
 const spec = JSON.stringify({
   dataset_ref: "demo",

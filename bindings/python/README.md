@@ -91,7 +91,7 @@ spec = """{
   ]},
   "action_space": {"type": "discrete", "n": 3},
   "reward": "pnl",
-  "episode": {"max_steps": 256, "warmup": 14}
+  "episode": {"max_steps": 256, "warmup": 15}
 }"""
 
 candles = [
