@@ -71,7 +71,7 @@ languages, byte for byte.
 
 ## Status
 
-**0.2.3 — the current release.** `wickra-gym-core`, the `wickra-gym` CLI, the bindings in ten languages, the golden trajectory corpus, the property and fuzz suites, the step benchmarks and one rollout example per language build and pass on Linux, macOS and Windows. Track progress in [ROADMAP.md](ROADMAP.md) and
+**0.2.4 — the current release.** `wickra-gym-core`, the `wickra-gym` CLI, the bindings in ten languages, the golden trajectory corpus, the property and fuzz suites, the step benchmarks and one rollout example per language build and pass on Linux, macOS and Windows. Track progress in [ROADMAP.md](ROADMAP.md) and
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation

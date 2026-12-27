@@ -8,12 +8,12 @@ the spec, the candles of `load` and the action of `step`. See
 
 ## Supported versions
 
-Security fixes are applied to the latest released version, `0.2.3`, only; please
+Security fixes are applied to the latest released version, `0.2.4`, only; please
 upgrade to the newest release before reporting an issue.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 

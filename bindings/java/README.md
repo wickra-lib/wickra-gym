@@ -33,14 +33,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-gym</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-gym:0.2.3")
+implementation("org.wickra:wickra-gym:0.2.4")
 ```
 
 The jar holds the `wickra_gym` library under `/native/<os>-<arch>/`; `Native.java` copies it to a temporary file on first use unless `-Dnative.lib.dir` names another directory.

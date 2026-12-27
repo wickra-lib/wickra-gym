@@ -8,8 +8,8 @@ abstract: >-
   trajectory in every language. Exposed as a JSON-over-C-ABI data API in ten
   languages.
 type: software
-version: "0.2.3"
-date-released: "2026-11-27"
+version: "0.2.4"
+date-released: "2026-12-27"
 authors:
   - alias: kingchenc
     website: "https://wickra.org"
