@@ -192,7 +192,7 @@ A `step` before `load` or `reset`, after the episode ended, or with an action ou
 
 ### Header generation
 
-`include/wickra_gym.h` is generated with [cbindgen] and committed; CI fails if it
+`include/wickra_gym.h` is generated with [cbindgen](https://github.com/mozilla/cbindgen) and committed; CI fails if it
 drifts from the source. Regenerate after changing the ABI:
 
 ```sh
@@ -203,8 +203,8 @@ cbindgen --config cbindgen.toml --output include/wickra_gym.h
 
 The environment is fully deterministic: the same spec, dataset, seed and action
 sequence produce a byte-identical `{reset, trajectory}` across every language
-that links this ABI. See the [main repository][repo] for the observation and
-reward semantics.
+that links this ABI. What an observation and a reward are stands in the
+[main repository](https://github.com/wickra-lib/wickra-gym).
 
 ## Benchmark
 
